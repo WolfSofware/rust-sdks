@@ -31,6 +31,15 @@ pub const SCRATH_PATH: &str = "livekit_webrtc";
 pub const WEBRTC_TAG: &str = "webrtc-a6e4448";
 pub const IGNORE_DEFINES: [&str; 2] = ["CR_CLANG_REVISION", "CR_XCODE_VERSION"];
 
+const WOLF_WEBRTC_TAG: &str = "webrtc-7b62eafa";
+
+fn webrtc_release() -> (&'static str, &'static str) {
+    match (target_os().as_str(), target_arch().as_str()) {
+        ("win", "x64") | ("linux", "x64" | "arm64") => ("WolfSofware", WOLF_WEBRTC_TAG),
+        _ => ("livekit", WEBRTC_TAG),
+    }
+}
+
 pub fn target_os() -> String {
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap();
     let target = env::var("TARGET").unwrap();
@@ -93,16 +102,16 @@ pub fn prebuilt_dir() -> path::PathBuf {
     path::Path::new(&target_dir).join(format!(
         "livekit/{}-{}/{}",
         webrtc_triple(),
-        WEBRTC_TAG,
+        webrtc_release().1,
         webrtc_triple()
     ))
 }
 
 pub fn download_url() -> String {
+    let (owner, tag) = webrtc_release();
     format!(
-        "https://github.com/livekit/rust-sdks/releases/download/{}/{}.zip",
-        WEBRTC_TAG,
-        format!("webrtc-{}", webrtc_triple())
+        "https://github.com/{owner}/rust-sdks/releases/download/{tag}/webrtc-{}.zip",
+        webrtc_triple(),
     )
 }
 

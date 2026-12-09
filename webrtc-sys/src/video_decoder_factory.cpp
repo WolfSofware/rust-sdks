@@ -15,6 +15,10 @@
  */
 
 #include "livekit/video_decoder_factory.h"
+#ifdef _WIN32
+#include "windows/d3d11_video_decoder.h"
+#include "api/video_codecs/video_decoder_software_fallback_wrapper.h"
+#endif
 
 #include <modules/video_coding/codecs/av1/av1_svc_config.h>
 #include "api/environment/environment.h"
@@ -131,11 +135,24 @@ VideoDecoderFactory::CodecSupport VideoDecoderFactory::QueryCodecSupport(
 
   CodecSupport codec_support;
   codec_support.is_supported = format.IsCodecInList(GetSupportedFormats());
+#ifdef _WIN32
+  codec_support.is_power_efficient = codec_support.is_supported &&
+      absl::EqualsIgnoreCase(format.name, webrtc::kH264CodecName);
+#endif
   return codec_support;
 }
 
 std::unique_ptr<webrtc::VideoDecoder> VideoDecoderFactory::Create(
     const webrtc::Environment& env, const webrtc::SdpVideoFormat& format) {
+#ifdef _WIN32
+  if (absl::EqualsIgnoreCase(format.name, webrtc::kH264CodecName)) {
+    auto decoder = CreateD3d11H264Decoder();
+    if (internal_h264_decoder_works_)
+      return webrtc::CreateVideoDecoderSoftwareFallbackWrapper(
+          env, webrtc::H264Decoder::Create(), std::move(decoder));
+    return decoder;
+  }
+#endif
   for (const auto& factory : factories_) {
     for (const auto& supported_format : factory->GetSupportedFormats()) {
       if (supported_format.IsSameCodec(format))

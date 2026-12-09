@@ -120,6 +120,10 @@ pub(crate) fn prepare_publish(
             }
         }
         LocalTrack::Audio(_audio_track) => {
+            if options.stereo {
+                req.stereo = true;
+                req.audio_features.push(proto::AudioTrackFeature::TfStereo as i32);
+            }
             // Setup audio encoding
             let audio_encoding =
                 options.audio_encoding.as_ref().unwrap_or(&options::audio::MUSIC.encoding);

@@ -64,6 +64,7 @@ class VideoFrameBuffer {
 
   unsigned int width() const;
   unsigned int height() const;
+  std::intptr_t windows_texture_handle() const;
 
   std::unique_ptr<I420Buffer> to_i420() const;
 

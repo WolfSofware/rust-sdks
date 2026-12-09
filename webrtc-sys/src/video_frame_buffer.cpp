@@ -18,6 +18,9 @@
 
 #include "api/make_ref_counted.h"
 #include "livekit/dmabuf_video_frame_buffer.h"
+#ifdef _WIN32
+#include "windows/d3d11_video_decoder.h"
+#endif
 
 namespace livekit_ffi {
 
@@ -27,6 +30,14 @@ VideoFrameBuffer::VideoFrameBuffer(
 
 VideoFrameBufferType VideoFrameBuffer::buffer_type() const {
   return static_cast<VideoFrameBufferType>(buffer_->type());
+}
+
+std::intptr_t VideoFrameBuffer::windows_texture_handle() const {
+#ifdef _WIN32
+  return D3d11TextureHandle(buffer_.get());
+#else
+  return 0;
+#endif
 }
 
 unsigned int VideoFrameBuffer::width() const {

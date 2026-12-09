@@ -48,6 +48,7 @@ pub mod ffi {
         fn buffer_type(self: &VideoFrameBuffer) -> VideoFrameBufferType;
         fn width(self: &VideoFrameBuffer) -> u32;
         fn height(self: &VideoFrameBuffer) -> u32;
+        fn windows_texture_handle(self: &VideoFrameBuffer) -> isize;
 
         /// # SAFETY
         /// If the buffer type is I420, the buffer must be cloned before
